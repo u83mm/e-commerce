@@ -37,12 +37,13 @@ RUN apt update && apt install -y \
 # Configure GD
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp
 
-# Install PHP extensions Type docker-php-ext-install to see available extensions
-RUN docker-php-ext-install pdo_mysql intl gd
-
 # Install Xdebug
 RUN pecl install xdebug && \
     docker-php-ext-enable xdebug
+
+# Install PHP extensions Type docker-php-ext-install to see available extensions
+RUN docker-php-ext-install pdo_mysql intl gd
+RUN echo "ServerName 127.0.0.1" >> /etc/apache2/apache2.conf
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
