@@ -4,7 +4,7 @@
     namespace Application\Controller\cart;    
 
     use App\Core\Controller;
-    use Application\model\Product;
+    use Application\model\classes\Entity\Product;    
     use Application\model\classes\Query;
     use Application\model\classes\Validate;
 
@@ -24,7 +24,7 @@
 
             if(count($products) > 0) {
                 foreach($products as $item) {                    
-                    $total += $item->getPrice() * $item->getQty();                    
+                    $total += $item->price * $item->qty;                    
                 }
             }
             
@@ -47,13 +47,15 @@
                 ];
 
                 $result = $this->query->selectOneBy('products', 'id', $fields['product_id']);              
-                $result['qty'] = $fields['quantity']; 
+                $result['qty'] = intval($fields['quantity']);
+                $result['price'] = floatval($result['price']);
                 
-                $product = new Product($result);                                 
+                //$product = new Product($result);
+                $product = new Product(...$result);
 
                 if($this->validate->validate_form($fields)) { 
                     // Add product to cart                                                                    
-                    $_SESSION['cart'][$product->getId()] = $product;                                                 
+                    $_SESSION['cart'][$product->id] = $product;                                                 
 
                     $this->render('products/show_product_view.twig', [
                         'menus'    =>  $this->showNavLinks(),
