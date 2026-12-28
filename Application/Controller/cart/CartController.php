@@ -88,11 +88,29 @@
         {
             if($_SERVER['REQUEST_METHOD'] == "POST") {
                 $fields = [
-                    'product_id' => $id,
                     'quantity'   => $this->validate->test_input($_POST['qty']),
                 ];
 
-                if($this->validate->validate_form($fields)) $_SESSION['cart'][$id]->setQty($fields['quantity']);                   
+                if($this->validate->validate_form($fields)) {
+                    $product = $_SESSION['cart'][$id];
+                    
+                    // 1. Collect all existing product data
+                    $data = [
+                        'id' => $product->id,
+                        'name' => $product->name,
+                        'description' => $product->description,
+                        'id_category' => $product->id_category,
+                        'image' => $product->image,
+                        'price' => $product->price,
+                        'qty' => (int)$fields['quantity'], // Overwrite quantity
+                    ];
+
+                    // 2. Create the new immutable instance with updated data
+                    $updatedProduct = (new Product())->with($data);
+                    
+                    // 3. Replace in session
+                    $_SESSION['cart'][$id] = $updatedProduct;
+                }
             }
 
             header('Location: /cart/cart/index');
