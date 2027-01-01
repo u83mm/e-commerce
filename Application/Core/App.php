@@ -22,17 +22,24 @@
 			];
         }
 
-        private function splitUrl(): array|string {           
-            $url = URL === '/' ? 'home' : URL;
-            $url = explode('/', trim($url, "/")); 
-            
-            if(empty($url[0])) {
-                array_shift($url);                
-                return $url;
-            }                                 
+        private function splitUrl(): array
+		{
+			$rawUrl = defined('URL') ? (string) URL : '/';
+			$path = parse_url($rawUrl, PHP_URL_PATH);
 
-            return $url;
-        }
+			if (!is_string($path) || $path === '' || $path === '/') {
+				return ['home'];
+			}
+
+			$parts = explode('/', trim($path, '/'));
+
+			$parts = array_values(array_filter(
+				$parts,
+				static fn (string $part): bool => $part !== ''
+			));
+
+			return $parts !== [] ? $parts : ['home'];
+		}
 
         public function loadController(): void {                       
             try {
